@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nosso Controle Financeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home" class="screen center">
+  <div class="rings"><i></i><i></i></div>
+  <h1>Nosso Controle Financeiro</h1>
+  <p>Duas pessoas, um só orçamento. Cada um entra com seu login e os dois veem os mesmos números.</p>
+  <button data-go="signup">Criar conta</button>
+  <button data-go="login" class="ghost">Entrar</button>
+</section>
+
+<section id="login" class="screen center" hidden>
+  <form id="loginForm" class="box">
+    <h2>Entrar</h2>
+    <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+    <label>Senha<input name="pass" type="password" required autocomplete="current-password"></label>
+    <button>Entrar</button>
+    <button type="button" class="link" data-go="signup">Ainda não tenho conta</button>
+  </form>
+</section>
+
+<section id="signup" class="screen center" hidden>
+  <form id="signupForm" class="box">
+    <h2>Criar conta</h2>
+    <label>Seu nome<input name="name" required maxlength="40"></label>
+    <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+    <label>Senha (mínimo 6 caracteres)<input name="pass" type="password" minlength="6" required autocomplete="new-password"></label>
+    <label>Código da família (opcional)<input name="code" placeholder="Deixe vazio para criar uma nova"></label>
+    <button>Criar conta</button>
+    <button type="button" class="link" data-go="login">Já tenho conta</button>
+  </form>
+</section>
+
+<div id="app" class="screen" hidden>
+  <nav>
+    <strong>Nosso Controle</strong>
+    <button data-view="painel" class="on">Painel</button>
+    <button data-view="lanc">Lançamentos</button>
+    <button data-view="metas">Metas</button>
+    <button data-view="familia">Família</button>
+  </nav>
+  <main>
+    <p id="demo" class="note" hidden>Modo demonstração: dados de exemplo. Configure o Firebase para usar de verdade.</p>
+    <div data-panel="painel">
+      <h2 id="hello">Olá</h2>
+      <div class="balance"><span>Saldo do mês</span><b id="balance">R$ 0,00</b>
+        <div><span>Entradas <b id="in"></b></span><span>Saídas <b id="out"></b></span></div>
+      </div>
+      <h3>Quem pagou as despesas</h3>
+      <div id="split" class="split"></div><div id="legend" class="legend"></div>
+      <h3>Últimos lançamentos</h3>
+      <ul id="recent"></ul>
+    </div>
+    <div data-panel="lanc" hidden><h2>Lançamentos</h2><p>O cadastro de entradas e saídas chega na próxima etapa.</p></div>
+    <div data-panel="metas" hidden><h2>Metas</h2><p>Em breve: metas compartilhadas, como reserva de emergência e viagem.</p></div>
+    <div data-panel="familia" hidden>
+      <h2>Família</h2>
+      <p id="members"></p>
+      <p>Envie este código para a segunda pessoa usar ao criar a conta:</p>
+      <code id="code"></code>
+      <button id="logout" class="ghost">Sair</button>
+    </div>
+  </main>
+</div>
+<p id="msg" role="alert"></p>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
