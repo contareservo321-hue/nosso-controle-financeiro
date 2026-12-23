@@ -11,38 +11,12 @@ $$('[data-view]').forEach(b => b.onclick = () => {
   $$('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== b.dataset.view);
 });
 
-function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
-
-function render() {
-  const d = new Date(), month = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-  const list = items.filter(i => i.date.startsWith(month));
-  const sum = f => list.filter(f).reduce((t, i) => t + i.value, 0);
-  const income = sum(i => i.type === 'in'), out = sum(i => i.type === 'out');
-  $('#hello').textContent = 'Olá, ' + (family.names[me] || '');
-  $('#balance').textContent = brl(income - out);
-  $('#in').textContent = brl(income); $('#out').textContent = brl(out);
-  $('#split').replaceChildren(); $('#legend').replaceChildren();
-  family.members.forEach((uid, n) => {
-    const v = sum(i => i.type === 'out' && i.uid === uid), color = n ? 'var(--b)' : 'var(--a)';
-    const bar = el('i', ''); bar.style.cssText = `width:${out ? v/out*100 : 0}%;background:${color}`;
-    const tag = el('span', `● ${family.names[uid]}: ${brl(v)}`); tag.style.color = color;
-    $('#split').append(bar); $('#legend').append(tag);
-  });
-  const rows = list.slice(0, 5).map(i => {
-    const li = el('li', '');
-    li.append(el('span', i.desc), el('b', (i.type === 'in' ? '+ ' : '− ') + brl(i.value)));
-    return li;
-  });
-  $('#recent').replaceChildren(...(rows.length ? rows : [el('li', 'Nenhum lançamento neste mês.')]));
-  $('#members').textContent = 'Participantes: ' + family.members.map(u => family.names[u]).join(' e ');
-}
-
+let store;
 function startDemo() {
-  const date = new Date().toLocaleDateString('sv');
-  me = 'a'; family = {members:['a','b'], names:{a:'Ana', b:'Bruno'}};
-  items = [['Salário','in',5200,'a'],['Aluguel','out',1400,'b'],['Mercado','out',820,'a'],['Energia','out',190,'b']]
-    .map(([desc,type,value,uid]) => ({desc,type,value,uid,date}));
-  $('#demo').hidden = false; $('#code').textContent = 'EXEMPLO'; render(); show('app');
+  me='a'; family={members:['a','b'], names:{a:'Titular 1', b:'Titular 2'}}; items=[]; let n=0;
+  store={save:(id,d)=>{id ? Object.assign(items.find(i=>i.id===id),d) : items.push({...d,id:'d'+ ++n}); render();},
+    del:id=>{items=items.filter(i=>i.id!==id); render();}};
+  $('#demo').hidden=false; $('#code').textContent='EXEMPLO'; render(); show('app');
 }
 
 async function startFirebase() {
@@ -113,8 +87,12 @@ async function startFirebase() {
     stops = [
       F.onSnapshot(F.doc(db, 'families', id), s => { family = s.data(); render(); }, fail),
       F.onSnapshot(F.query(F.collection(db, 'families', id, 'transactions'), F.orderBy('date', 'desc')),
-        s => { items = s.docs.map(d => d.data()); render(); }, fail)
+        s => { items = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, fail)
     ];
+    const col = F.collection(db, 'families', id, 'transactions');
+    const err = () => say('Não foi possível salvar.');
+    store = {save: (i, d) => F.setDoc(i ? F.doc(col, i) : F.doc(col), d, {merge: true}).catch(err),
+      del: i => F.deleteDoc(F.doc(col, i)).catch(err)};
     show('app');
   }
 

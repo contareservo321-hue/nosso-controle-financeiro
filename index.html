@@ -13,6 +13,7 @@
   <p>Duas pessoas, um só orçamento. Cada um entra com seu login e os dois veem os mesmos números.</p>
   <button data-go="signup">Criar conta</button>
   <button data-go="login" class="ghost">Entrar</button>
+  <button type="button" class="ghost google">Entrar com Google</button>
 </section>
 
 <section id="login" class="screen center" hidden>
@@ -51,38 +52,26 @@
 </section>
 
 <div id="app" class="screen" hidden>
-  <nav>
-    <strong>Nosso Controle</strong>
-    <button data-view="painel" class="on">Painel</button>
-    <button data-view="lanc">Lançamentos</button>
-    <button data-view="metas">Metas</button>
-    <button data-view="familia">Família</button>
-  </nav>
+  <nav><strong>Nosso Controle</strong><button data-view="painel" class=on>Painel</button><button data-view="lanc">Lançar</button><button data-view="contas">Contas</button><button data-view="agenda">Agenda</button><button data-view="metas">Metas</button><button data-view="familia">Família</button></nav>
   <main>
-    <p id="demo" class="note" hidden>Modo demonstração: dados de exemplo. Configure o Firebase para usar de verdade.</p>
-    <div data-panel="painel">
-      <h2 id="hello">Olá</h2>
-      <div class="balance"><span>Saldo do mês</span><b id="balance">R$ 0,00</b>
-        <div><span>Entradas <b id="in"></b></span><span>Saídas <b id="out"></b></span></div>
-      </div>
-      <h3>Quem pagou as despesas</h3>
-      <div id="split" class="split"></div><div id="legend" class="legend"></div>
-      <h3>Últimos lançamentos</h3>
-      <ul id="recent"></ul>
-    </div>
-    <div data-panel="lanc" hidden><h2>Lançamentos</h2><p>O cadastro de entradas e saídas chega na próxima etapa.</p></div>
-    <div data-panel="metas" hidden><h2>Metas</h2><p>Em breve: metas compartilhadas, como reserva de emergência e viagem.</p></div>
+    <p id="demo" class="note" hidden>Demonstração: nada é salvo.</p>
+    <div class="bar"><button data-month="-1">‹</button><b id="month"></b><button data-month="1">›</button></div>
+    <div id="who" class="bar"></div>
+    <div data-panel="painel"></div><div data-panel="lanc" hidden></div><div data-panel="contas" hidden></div><div data-panel="agenda" hidden></div><div data-panel="metas" hidden></div>
     <div data-panel="familia" hidden>
       <h2>Família</h2>
       <p id="members"></p>
       <p>Envie este código para a segunda pessoa usar ao criar a conta:</p>
       <code id="code"></code>
+      <button id="notify">Ativar notificações</button>
       <button id="logout" class="ghost">Sair</button>
     </div>
   </main>
 </div>
+<dialog id="dlg"><form id="itemForm" class="box"></form></dialog>
 <p id="msg" role="alert"></p>
 <script src="firebase-config.js"></script>
 <script src="app.js"></script>
+<script src="painel.js"></script>
 </body>
 </html>
